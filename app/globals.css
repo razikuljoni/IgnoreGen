@@ -26,46 +26,19 @@
   }
 
   html {
-    color-scheme: light dark;
+    color-scheme: light;
     background-color: var(--bg-main);
     color: var(--text-primary);
+  }
+
+  html.dark {
+    color-scheme: dark;
   }
 
   *,
   ::before,
   ::after {
     box-sizing: border-box;
-  }
-
-  /* Smooth soothing theme transition */
-  *,
-  ::before,
-  ::after {
-    transition-property: background-color, border-color, color, fill, stroke, box-shadow, opacity;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    transition-duration: 250ms;
-  }
-
-  /* Synced theme-switch transition: applied briefly on <html> when theme flips,
-     overrides per-element durations so every component recolors in lockstep. */
-  html.theme-transitioning,
-  html.theme-transitioning *,
-  html.theme-transitioning ::before,
-  html.theme-transitioning ::after {
-    transition-property: background-color, border-color, color, fill, stroke, box-shadow, opacity !important;
-    transition-duration: 350ms !important;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1) !important;
-    transition-delay: 0s !important;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    ::before,
-    ::after {
-      transition-duration: 0.01ms !important;
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-    }
   }
 }
 
@@ -88,9 +61,11 @@
   background: var(--text-muted);
 }
 
+.scrollbar-thin {
+  scrollbar-width: thin;
+}
+
 @layer components {
-  /* Themed checkbox: identical geometry in light & dark, animated check,
-     fixed footprint (no layout shift), keyboard-focus ring. */
   .ig-checkbox {
     appearance: none;
     -webkit-appearance: none;
@@ -104,9 +79,7 @@
     border: 1.5px solid #cbd5e1;
     background-color: #ffffff;
     cursor: pointer;
-    transition-property: background-color, border-color, box-shadow, transform;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    transition-duration: 180ms;
+    transition: background-color 150ms ease, border-color 150ms ease;
   }
 
   .ig-checkbox::before {
@@ -124,20 +97,16 @@
   }
 
   .ig-checkbox:checked {
-    background-color: #3b82f6;
-    border-color: #2563eb;
+    background-color: #2563eb;
+    border-color: #1d4ed8;
   }
 
   .ig-checkbox:checked::before {
     transform: scale(1);
   }
 
-  .ig-checkbox:active {
-    transform: scale(0.9);
-  }
-
   .ig-checkbox:focus-visible {
-    outline: 2px solid #3b82f6;
+    outline: 2px solid #2563eb;
     outline-offset: 2px;
   }
 

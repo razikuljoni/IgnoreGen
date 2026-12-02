@@ -1,20 +1,17 @@
-'use client';
-
+'root'
 import React from 'react';
-import pkg from '../package.json';
-import { 
-  Search, 
-  BookOpen, 
-  Sparkles, 
-  Bookmark, 
-  Keyboard, 
-  Sun, 
-  Moon, 
-  Laptop, 
+import {
+  Sparkles,
+  Bookmark,
+  BookOpen,
+  Keyboard,
   Share2,
-  Check,
-  Sliders
+  Moon,
+  Sun,
+  Laptop,
+  Check
 } from 'lucide-react';
+import pkg from '@/package.json';
 
 interface NavbarProps {
   selectedCount: number;
@@ -35,7 +32,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenShortcuts,
   onOpenPresets,
   onOpenAi,
-  onFocusSearch,
 }) => {
   const [copiedLink, setCopiedLink] = React.useState(false);
 
@@ -58,17 +54,17 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-30 w-full border-b border-slate-200 dark:border-[#1f1f1f] bg-white/90 dark:bg-[#0f0f0f]/90 text-slate-900 dark:text-[#e5e5e5] backdrop-blur-md transition-colors duration-300">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+    <header className="sticky top-0 z-30 w-full border-b border-slate-200 dark:border-[#1f1f1f] bg-white/90 dark:bg-[#0f0f0f]/90 text-slate-900 dark:text-[#e5e5e5] backdrop-blur-md">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
         {/* Brand */}
-        <div className="flex items-center space-x-3">
-          <div className="w-8 h-8 bg-gradient-to-br from-[#3b82f6] to-[#2dd4bf] rounded-lg flex items-center justify-center font-bold text-black text-sm shadow-md shadow-blue-500/20">
+        <div className="flex items-center space-x-2.5">
+          <div className="w-8 h-8 bg-gradient-to-br from-[#2563eb] to-[#0d9488] rounded-lg flex items-center justify-center font-bold text-white text-sm shadow-md shadow-blue-500/20">
             .g
           </div>
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               <h1 className="text-base sm:text-lg font-semibold tracking-tight text-slate-900 dark:text-[#e5e5e5]">
-                IgnoreGen<span className="text-[#3b82f6]">.io</span>
+                IgnoreGen<span className="text-[#2563eb] dark:text-[#3b82f6]">.io</span>
               </h1>
               <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-medium bg-slate-100 dark:bg-[#1a1a1a] text-slate-600 dark:text-[#888] border border-slate-200 dark:border-[#333]">
                 v{pkg.version}
@@ -80,38 +76,17 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
         </div>
 
-        {/* Center Quick Search Trigger */}
-        {/** <div className="hidden lg:flex items-center relative w-96">
-          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 dark:text-[#555]">
-            <Search className="w-4 h-4" />
-          </div>
-          <input
-            id="nav-quick-search-input"
-            type="text"
-            readOnly
-            onClick={onFocusSearch}
-            placeholder="Search languages, frameworks, IDEs..."
-            className="block w-full pl-9 pr-12 py-1.5 bg-slate-100 dark:bg-[#1a1a1a] border border-slate-200 dark:border-[#333] rounded-md text-xs text-slate-900 dark:text-[#e5e5e5] placeholder-slate-400 dark:placeholder-[#666] focus:outline-none focus:ring-1 focus:ring-[#3b82f6] cursor-pointer transition-all"
-            aria-label="Search tech stack (Press Ctrl or Cmd + K)"
-          />
-          <div className="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none">
-            <span className="text-[10px] bg-slate-200 dark:bg-[#262626] border border-slate-300 dark:border-[#383838] px-1.5 py-0.5 rounded text-slate-600 dark:text-[#888] font-mono">
-              ⌘K
-            </span>
-          </div>
-        </div> */}
-
         {/* Right Navigation Actions */}
-        <div className="flex items-center space-x-2 sm:space-x-3">
+        <div className="flex items-center space-x-1.5 sm:space-x-2.5">
           {/* AI Smart Assistant */}
           <button
             id="nav-ai-btn"
             type="button"
             onClick={onOpenAi}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-[#1a1a1a] dark:hover:bg-[#222] text-slate-900 dark:text-[#e5e5e5] border border-slate-200 dark:border-[#333] hover:border-[#3b82f6]/50 transition-all active:scale-95"
-            aria-label="Open AI Stack Analyzer"
+            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-[#1a1a1a] dark:hover:bg-[#222] text-slate-900 dark:text-[#e5e5e5] border border-slate-200 dark:border-[#333] hover:border-blue-500/50 transition-colors"
+            aria-label="Open AI Assistant"
           >
-            <Sparkles className="w-3.5 h-3.5 text-[#3b82f6]" />
+            <Sparkles className="w-3.5 h-3.5 text-[#2563eb] dark:text-[#3b82f6]" />
             <span className="hidden sm:inline">AI Assistant</span>
             <span className="sm:hidden">AI</span>
           </button>
@@ -121,14 +96,14 @@ export const Navbar: React.FC<NavbarProps> = ({
             id="nav-presets-btn"
             type="button"
             onClick={onOpenPresets}
-            className="relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-slate-200 dark:border-[#333] bg-white hover:bg-slate-100 dark:bg-[#141414] dark:hover:bg-[#1a1a1a] text-slate-600 dark:text-[#888] hover:text-slate-900 dark:hover:text-[#e5e5e5] text-xs font-medium transition-all"
-            aria-label="Manage saved presets and cloud export/import"
+            className="relative inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-md border border-slate-200 dark:border-[#333] bg-white hover:bg-slate-100 dark:bg-[#141414] dark:hover:bg-[#1a1a1a] text-slate-600 dark:text-[#888] hover:text-slate-900 dark:hover:text-[#e5e5e5] text-xs font-medium transition-colors"
+            aria-label="Manage Presets"
           >
-            <Bookmark className="w-3.5 h-3.5 text-[#3b82f6]" />
+            <Bookmark className="w-3.5 h-3.5 text-[#2563eb] dark:text-[#3b82f6]" />
             <span className="hidden md:inline">Presets</span>
-            <span 
+            <span
               suppressHydrationWarning
-              className="inline-flex items-center justify-center px-1.5 py-0.2 rounded text-[9px] font-bold bg-[#3b82f6] text-white"
+              className="inline-flex items-center justify-center px-1.5 py-0.2 rounded text-[9px] font-bold bg-[#2563eb] dark:bg-[#3b82f6] text-white"
             >
               {selectedCount}
             </span>
@@ -139,11 +114,11 @@ export const Navbar: React.FC<NavbarProps> = ({
             id="nav-docs-btn"
             type="button"
             onClick={onOpenDocs}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-slate-200 dark:border-[#333] bg-white hover:bg-slate-100 dark:bg-[#141414] dark:hover:bg-[#1a1a1a] text-slate-600 dark:text-[#888] hover:text-slate-900 dark:hover:text-[#e5e5e5] text-xs font-medium transition-all"
-            aria-label="Open documentation and gitignore syntax rules cheat sheet"
+            className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-slate-200 dark:border-[#333] bg-white hover:bg-slate-100 dark:bg-[#141414] dark:hover:bg-[#1a1a1a] text-slate-600 dark:text-[#888] hover:text-slate-900 dark:hover:text-[#e5e5e5] text-xs font-medium transition-colors"
+            aria-label="Open Docs"
           >
             <BookOpen className="w-3.5 h-3.5 text-slate-500 dark:text-[#888]" />
-            <span className="hidden md:inline">Docs</span>
+            <span>Docs</span>
           </button>
 
           {/* Shortcuts Modal */}
@@ -151,9 +126,9 @@ export const Navbar: React.FC<NavbarProps> = ({
             id="nav-shortcuts-btn"
             type="button"
             onClick={onOpenShortcuts}
-            className="p-1.5 text-slate-600 dark:text-[#888] hover:text-slate-900 dark:hover:text-[#e5e5e5] bg-white dark:bg-[#141414] border border-slate-200 dark:border-[#333] hover:bg-slate-100 dark:hover:bg-[#1a1a1a] rounded-md transition-all active:scale-95"
+            className="p-1.5 text-slate-600 dark:text-[#888] hover:text-slate-900 dark:hover:text-[#e5e5e5] bg-white dark:bg-[#141414] border border-slate-200 dark:border-[#333] hover:bg-slate-100 dark:hover:bg-[#1a1a1a] rounded-md transition-colors"
             title="Keyboard shortcuts (?)"
-            aria-label="View keyboard shortcuts"
+            aria-label="Keyboard Shortcuts"
           >
             <Keyboard className="w-4 h-4" />
           </button>
@@ -163,9 +138,9 @@ export const Navbar: React.FC<NavbarProps> = ({
             id="nav-share-btn"
             type="button"
             onClick={handleShare}
-            className="p-1.5 text-slate-600 dark:text-[#888] hover:text-slate-900 dark:hover:text-[#e5e5e5] bg-white dark:bg-[#141414] border border-slate-200 dark:border-[#333] hover:bg-slate-100 dark:hover:bg-[#1a1a1a] rounded-md transition-all active:scale-95"
+            className="p-1.5 text-slate-600 dark:text-[#888] hover:text-slate-900 dark:hover:text-[#e5e5e5] bg-white dark:bg-[#141414] border border-slate-200 dark:border-[#333] hover:bg-slate-100 dark:hover:bg-[#1a1a1a] rounded-md transition-colors"
             title="Copy share link"
-            aria-label="Copy website link"
+            aria-label="Copy share link"
           >
             {copiedLink ? <Check className="w-4 h-4 text-emerald-500" /> : <Share2 className="w-4 h-4" />}
           </button>
@@ -175,20 +150,16 @@ export const Navbar: React.FC<NavbarProps> = ({
             id="nav-theme-toggle-btn"
             type="button"
             onClick={cycleTheme}
-            className="w-[88px] sm:w-[94px] h-8 p-1.5 text-slate-600 dark:text-[#888] hover:text-slate-900 dark:hover:text-[#e5e5e5] bg-white dark:bg-[#141414] border border-slate-200 dark:border-[#333] hover:bg-slate-100 dark:hover:bg-[#1a1a1a] rounded-md transition-all active:scale-95 flex items-center justify-center gap-1.5 shrink-0"
+            className="w-[88px] sm:w-[94px] h-8 p-1.5 text-slate-600 dark:text-[#888] hover:text-slate-900 dark:hover:text-[#e5e5e5] bg-white dark:bg-[#141414] border border-slate-200 dark:border-[#333] hover:bg-slate-100 dark:hover:bg-[#1a1a1a] rounded-md flex items-center justify-center gap-1.5 shrink-0"
             title={`Current theme preference: ${theme}. Click to toggle (system -> dark -> light -> system).`}
-            aria-label="Toggle theme mode"
+            aria-label={`Toggle theme mode. Current: ${theme}`}
           >
-            <span className="transition-transform duration-300 transform scale-100">
-              {theme === 'dark' ? (
-                <Moon className="w-4 h-4 text-[#3b82f6] animate-in spin-in-90 duration-200" />
-              ) : theme === 'light' ? (
-                <Sun className="w-4 h-4 text-amber-500 animate-in spin-in-90 duration-200" />
-              ) : (
-                <Laptop className="w-4 h-4 text-slate-500 dark:text-[#888] animate-in fade-in duration-200" />
-              )}
-            </span>
-            <span className="hidden sm:inline text-[11px] font-mono capitalize text-slate-600 dark:text-[#888] w-11 text-left">
+            <div className="relative w-4 h-4 flex items-center justify-center">
+              <Moon className={`absolute w-4 h-4 text-[#2563eb] dark:text-[#3b82f6] transition-opacity duration-200 ${theme === 'dark' ? 'opacity-100' : 'opacity-0 pointer-events-none'}`} />
+              <Sun className={`absolute w-4 h-4 text-amber-500 transition-opacity duration-200 ${theme === 'light' ? 'opacity-100' : 'opacity-0 pointer-events-none'}`} />
+              <Laptop className={`absolute w-4 h-4 text-slate-500 dark:text-[#888] transition-opacity duration-200 ${theme === 'system' ? 'opacity-100' : 'opacity-0 pointer-events-none'}`} />
+            </div>
+            <span className="text-[11px] font-medium capitalize">
               {theme}
             </span>
           </button>
