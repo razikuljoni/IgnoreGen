@@ -1,21 +1,23 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import dynamic from 'next/dynamic';
 import { Navbar } from '@/components/Navbar';
 import { StackSelector } from '@/components/StackSelector';
 import { GitignorePreview } from '@/components/GitignorePreview';
-import { PresetManagerModal } from '@/components/PresetManagerModal';
-import { DocsModal } from '@/components/DocsModal';
-import { ShortcutsModal } from '@/components/ShortcutsModal';
-import { AiAssistantDrawer } from '@/components/AiAssistantDrawer';
-import { 
-  StorageService, 
-  UserPreferences, 
-  DEFAULT_PREFERENCES 
+import {
+  StorageService,
+  UserPreferences,
+  DEFAULT_PREFERENCES
 } from '@/lib/storage';
 import { generateGitignore } from '@/lib/generator';
 import { decodeConfigToken, resolveTemplateIdOrAlias, DEFAULT_OPTIONS } from '@/lib/short-url';
-import { Check, Sparkles, SlidersHorizontal, Eye } from 'lucide-react';
+import { SlidersHorizontal, Eye } from 'lucide-react';
+
+const PresetManagerModal = dynamic(() => import('@/components/PresetManagerModal').then(mod => ({ default: mod.PresetManagerModal })), { ssr: false });
+const DocsModal = dynamic(() => import('@/components/DocsModal').then(mod => ({ default: mod.DocsModal })), { ssr: false });
+const ShortcutsModal = dynamic(() => import('@/components/ShortcutsModal').then(mod => ({ default: mod.ShortcutsModal })), { ssr: false });
+const AiAssistantDrawer = dynamic(() => import('@/components/AiAssistantDrawer').then(mod => ({ default: mod.AiAssistantDrawer })), { ssr: false });
 
 function getInitialUrlConfig() {
   if (typeof window === 'undefined') return null;
@@ -51,9 +53,8 @@ function getInitialUrlConfig() {
 }
 
 export default function Home() {
-  const [toastMessage, setToastMessage] = useState<string | null>(() => {
-    return getInitialUrlConfig() ? 'Loaded configuration from share link!' : null;
-  });
+  /* eslint-disable react-hooks/set-state-in-effect */
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const showToast = React.useCallback((msg: string) => {
     setToastMessage(msg);
@@ -67,42 +68,41 @@ export default function Home() {
     return () => clearTimeout(timer);
   }, [toastMessage]);
 
-  // Get initial state
-  const [selectedTemplateIds, setSelectedTemplateIds] = useState<string[]>(() => {
+  // Initial render state defaults (must match server render to avoid hydration #418)
+  const [selectedTemplateIds, setSelectedTemplateIds] = useState<string[]>(DEFAULT_PREFERENCES.defaultTemplateIds);
+  const [customRules, setCustomRules] = useState<string>('');
+  const [preferences, setPreferences] = useState<UserPreferences>(DEFAULT_PREFERENCES);
+
+  // Apply stored or URL configuration after mount
+  useEffect(() => {
     const fromUrl = getInitialUrlConfig();
     if (fromUrl) {
       StorageService.saveSelectedTemplates(fromUrl.selectedIds);
-      return fromUrl.selectedIds;
+      StorageService.saveCustomRules(fromUrl.customRules || '');
+      setSelectedTemplateIds(fromUrl.selectedIds);
+      setCustomRules(fromUrl.customRules || '');
+      if (fromUrl.options) {
+        const savedPrefs = StorageService.getPreferences();
+        const next = {
+          ...savedPrefs,
+          includeComments: fromUrl.options.includeComments,
+          sortSections: fromUrl.options.sortSections,
+          autoDeduplicate: fromUrl.options.autoDeduplicate,
+        };
+        StorageService.savePreferences(next);
+        setPreferences(next);
+      }
+      setToastMessage('Loaded configuration from share link!');
+    } else {
+      const savedTemplates = StorageService.getSelectedTemplates();
+      const savedRules = StorageService.getCustomRules();
+      const savedPrefs = StorageService.getPreferences();
+      if (savedTemplates.length > 0) setSelectedTemplateIds(savedTemplates);
+      if (savedRules) setCustomRules(savedRules);
+      setPreferences(savedPrefs);
     }
-    const saved = StorageService.getSelectedTemplates();
-    return saved.length === 0 ? [] : saved;
-  });
-
-  const [customRules, setCustomRules] = useState<string>(() => {
-    const fromUrl = getInitialUrlConfig();
-    if (fromUrl) {
-      const rules = fromUrl.customRules || '';
-      StorageService.saveCustomRules(rules);
-      return rules;
-    }
-    return StorageService.getCustomRules();
-  });
-
-  const [preferences, setPreferences] = useState<UserPreferences>(() => {
-    const fromUrl = getInitialUrlConfig();
-    const saved = StorageService.getPreferences();
-    if (fromUrl) {
-      const next = {
-        ...saved,
-        includeComments: fromUrl.options.includeComments,
-        sortSections: fromUrl.options.sortSections,
-        autoDeduplicate: fromUrl.options.autoDeduplicate,
-      };
-      StorageService.savePreferences(next);
-      return next;
-    }
-    return saved;
-  });
+  }, []);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   // Modals state
   const [docsOpen, setDocsOpen] = useState(false);
@@ -125,9 +125,6 @@ export default function Home() {
         preferences.theme === 'dark' ||
         (preferences.theme === 'system' && mediaQuery.matches);
 
-      root.classList.add('theme-transitioning');
-      window.setTimeout(() => root.classList.remove('theme-transitioning'), 400);
-
       if (isDark) {
         root.classList.add('dark');
         root.classList.remove('light');
@@ -145,25 +142,16 @@ export default function Home() {
       }
     };
 
-    if (mediaQuery.addEventListener) {
-      mediaQuery.addEventListener('change', handleSystemChange);
-    } else {
-      mediaQuery.addListener(handleSystemChange);
-    }
+    mediaQuery.addEventListener('change', handleSystemChange);
 
     return () => {
-      if (mediaQuery.removeEventListener) {
-        mediaQuery.removeEventListener('change', handleSystemChange);
-      } else {
-        mediaQuery.removeListener(handleSystemChange);
-      }
+      mediaQuery.removeEventListener('change', handleSystemChange);
     };
   }, [preferences.theme]);
 
   // Persist selections
   const handleToggleTemplate = (id: string) => {
     setSelectedTemplateIds((prev) => {
-      // If adding, just add. If removing, just remove.
       const next = prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id];
       StorageService.saveSelectedTemplates(next);
       return next;
@@ -198,7 +186,6 @@ export default function Home() {
 
   // Generate output
   const generated = useMemo(() => {
-    // If no templates selected, only use custom rules (generator will handle defaults)
     const activeTemplates = selectedTemplateIds.length === 0 ? [] : selectedTemplateIds;
     return generateGitignore(activeTemplates, {
       includeComments: preferences.includeComments,
@@ -211,7 +198,6 @@ export default function Home() {
   // Global Keyboard Shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Don't intercept if user is typing in textarea or input (unless it's Cmd+K or Cmd+S or Esc)
       const target = e.target as HTMLElement;
       const isInput = target.tagName === 'INPUT' || target.tagName === 'TEXTAREA';
 
@@ -270,11 +256,11 @@ export default function Home() {
   }, [generated.rawText, docsOpen, shortcutsOpen, presetsOpen, aiOpen, showToast]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-[#0a0a0a] text-slate-900 dark:text-[#e5e5e5] transition-colors duration-300 antialiased">
+    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-[#0a0a0a] text-slate-900 dark:text-[#e5e5e5] antialiased">
       {/* Screen Reader Live Region for Accessibility Announcements */}
-      <div 
-        role="status" 
-        aria-live="polite" 
+      <div
+        role="status"
+        aria-live="polite"
         className="sr-only"
       >
         {toastMessage}
@@ -294,30 +280,32 @@ export default function Home() {
 
       {/* Main Container */}
       <main className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5 lg:p-6 flex flex-col gap-4">
+        <h2 className="sr-only">IgnoreGen .gitignore generator workspace and live preview</h2>
+
         {/* Mobile Tab Switcher */}
         <div className="lg:hidden flex items-center p-1 rounded-lg bg-white dark:bg-[#141414] border border-slate-200 dark:border-[#222]">
           <button
             type="button"
             onClick={() => setMobileTab('selector')}
-            className={`flex-1 py-2 rounded-md text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${
+            className={`flex-1 py-2 rounded-md text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${
               mobileTab === 'selector'
                 ? 'bg-slate-100 dark:bg-[#222] text-slate-900 dark:text-[#e5e5e5] shadow-xs'
-                : 'text-slate-500 dark:text-[#888] hover:text-slate-900 dark:hover:text-[#e5e5e5]'
+                : 'text-slate-600 dark:text-[#888] hover:text-slate-900 dark:hover:text-[#e5e5e5]'
             }`}
           >
-            <SlidersHorizontal className="w-3.5 h-3.5 text-[#3b82f6]" />
+            <SlidersHorizontal className="w-3.5 h-3.5 text-blue-700 dark:text-[#3b82f6]" />
             <span>Select Tech Stacks ({selectedTemplateIds.length})</span>
           </button>
           <button
             type="button"
             onClick={() => setMobileTab('preview')}
-            className={`flex-1 py-2 rounded-md text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${
+            className={`flex-1 py-2 rounded-md text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${
               mobileTab === 'preview'
                 ? 'bg-slate-100 dark:bg-[#222] text-slate-900 dark:text-[#e5e5e5] shadow-xs'
-                : 'text-slate-500 dark:text-[#888] hover:text-slate-900 dark:hover:text-[#e5e5e5]'
+                : 'text-slate-600 dark:text-[#888] hover:text-slate-900 dark:hover:text-[#e5e5e5]'
             }`}
           >
-            <Eye className="w-3.5 h-3.5 text-[#3b82f6]" />
+            <Eye className="w-3.5 h-3.5 text-blue-700 dark:text-[#3b82f6]" />
             <span>Preview & Download ({generated.ruleCount} rules)</span>
           </button>
         </div>
@@ -351,18 +339,11 @@ export default function Home() {
               onToggleLineNumbers={() => updatePreferences({ includeLineNumbers: !preferences.includeLineNumbers })}
               onRemoveTemplate={(id) => handleToggleTemplate(id)}
               onSaveAsPreset={() => setPresetsOpen(true)}
+              selectedTemplateIds={selectedTemplateIds}
             />
           </div>
         </div>
       </main>
-
-      {/* Accessible Toast Notification Banner */}
-      {toastMessage && (
-        <div className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-lg bg-[#141414] text-[#e5e5e5] border border-[#262626] text-xs font-semibold shadow-2xl flex items-center gap-2 animate-in fade-in slide-in-from-bottom-2 duration-150">
-          <Check className="w-4 h-4 text-emerald-400 stroke-[2.5]" />
-          <span>{toastMessage}</span>
-        </div>
-      )}
 
       {/* Modals & Drawers */}
       <PresetManagerModal
@@ -371,28 +352,16 @@ export default function Home() {
         selectedTemplateIds={selectedTemplateIds}
         customRules={customRules}
         preferences={preferences}
-        onApplyPreset={(ids, rules) => {
-          setSelectedTemplateIds(ids);
-          StorageService.saveSelectedTemplates(ids);
-          setCustomRules(rules);
-          StorageService.saveCustomRules(rules);
-          showToast('Preset loaded successfully!');
+        onApplyPreset={(templateIds, rules) => {
+          handleSelectMultiple(templateIds, true);
+          handleCustomRulesChange(rules);
         }}
         onImportData={(data) => {
-          setSelectedTemplateIds(data.selectedTemplateIds);
-          setCustomRules(data.customRules);
+          handleSelectMultiple(data.selectedTemplateIds, true);
+          handleCustomRulesChange(data.customRules);
           setPreferences(data.preferences);
-          showToast('Backup imported successfully!');
         }}
-        onResetDefaults={() => {
-          setSelectedTemplateIds(DEFAULT_PREFERENCES.defaultTemplateIds);
-          StorageService.saveSelectedTemplates(DEFAULT_PREFERENCES.defaultTemplateIds);
-          setCustomRules('');
-          StorageService.saveCustomRules('');
-          setPreferences(DEFAULT_PREFERENCES);
-          StorageService.savePreferences(DEFAULT_PREFERENCES);
-          showToast('Reset to default recommended configuration');
-        }}
+        onResetDefaults={handleClearAll}
       />
 
       <DocsModal
@@ -408,38 +377,9 @@ export default function Home() {
       <AiAssistantDrawer
         isOpen={aiOpen}
         onClose={() => setAiOpen(false)}
-        onApplyRecommendations={(templateIds, extraRules) => {
-          setSelectedTemplateIds((prev) => {
-            const next = Array.from(new Set([...prev, ...templateIds]));
-            StorageService.saveSelectedTemplates(next);
-            return next;
-          });
-          if (extraRules) {
-            // Replace or smartly update custom rules instead of blindly appending
-            setCustomRules((prev) => {
-              if (!prev) {
-                StorageService.saveCustomRules(extraRules);
-                return extraRules;
-              }
-              // If the new rules are already in the old rules, don't append
-              if (prev.includes(extraRules.trim())) return prev;
-              
-              // Remove old fallback messages if they exist to prevent duplication
-              const fallbackMsg = "AI service was temporarily unavailable";
-              let cleanedPrev = prev;
-              if (prev.includes(fallbackMsg)) {
-                cleanedPrev = prev.split('\n')
-                  .filter(line => !line.includes(fallbackMsg) && !line.includes("Standard templates were selected"))
-                  .join('\n')
-                  .trim();
-              }
-              
-              const combined = cleanedPrev ? `${cleanedPrev}\n\n${extraRules}` : extraRules;
-              StorageService.saveCustomRules(combined);
-              return combined;
-            });
-          }
-          showToast('Applied AI stack recommendations!');
+        onApplyRecommendations={(templateIds, rules) => {
+          handleSelectMultiple(templateIds, true);
+          handleCustomRulesChange(rules);
         }}
       />
     </div>

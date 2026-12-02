@@ -52,9 +52,10 @@ export async function GET(request: NextRequest) {
       status: 200,
       headers: {
         'Content-Type': 'text/plain; charset=utf-8',
+        'Cache-Control': 'public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800',
       },
     });
-  } catch (error) {
+  } catch {
     return new NextResponse('Error generating .gitignore', { status: 500 });
   }
 }

@@ -1,3 +1,5 @@
+import { TEMPLATES } from '@/data/templates';
+
 export interface UserCustomPreset {
   id: string;
   name: string;
@@ -47,9 +49,12 @@ export const StorageService = {
     if (typeof window === 'undefined') return DEFAULT_PREFERENCES.defaultTemplateIds;
     try {
       const stored = localStorage.getItem(STORAGE_KEYS.SELECTED_TEMPLATES);
-      // If it exists but is an empty array string "[]", we should return []
-      // If it doesn't exist at all (null), we return defaults
-      return stored !== null ? JSON.parse(stored) : DEFAULT_PREFERENCES.defaultTemplateIds;
+      const parsed = stored !== null ? JSON.parse(stored) : DEFAULT_PREFERENCES.defaultTemplateIds;
+      if (Array.isArray(parsed)) {
+        const validTemplateIds = new Set(TEMPLATES.map(t => t.id));
+        return parsed.filter(id => validTemplateIds.has(id));
+      }
+      return DEFAULT_PREFERENCES.defaultTemplateIds;
     } catch {
       return DEFAULT_PREFERENCES.defaultTemplateIds;
     }
@@ -58,7 +63,9 @@ export const StorageService = {
   saveSelectedTemplates(templateIds: string[]) {
     if (typeof window === 'undefined') return;
     try {
-      localStorage.setItem(STORAGE_KEYS.SELECTED_TEMPLATES, JSON.stringify(templateIds));
+      const validTemplateIds = new Set(TEMPLATES.map(t => t.id));
+      const filtered = templateIds.filter(id => validTemplateIds.has(id));
+      localStorage.setItem(STORAGE_KEYS.SELECTED_TEMPLATES, JSON.stringify(filtered));
     } catch (e) {
       console.error('Failed to save templates to localStorage', e);
     }
@@ -154,14 +161,18 @@ export const StorageService = {
       throw new Error('Missing selectedTemplateIds array');
     }
 
+    const validTemplateIds = new Set(TEMPLATES.map(t => t.id));
+    const filteredTemplates = data.selectedTemplateIds.filter(id => validTemplateIds.has(id));
+
     if (typeof window !== 'undefined') {
-      localStorage.setItem(STORAGE_KEYS.SELECTED_TEMPLATES, JSON.stringify(data.selectedTemplateIds));
+      localStorage.setItem(STORAGE_KEYS.SELECTED_TEMPLATES, JSON.stringify(filteredTemplates));
       localStorage.setItem(STORAGE_KEYS.CUSTOM_RULES, data.customRules || '');
       localStorage.setItem(STORAGE_KEYS.PREFERENCES, JSON.stringify(data.preferences || DEFAULT_PREFERENCES));
       if (Array.isArray(data.savedPresets)) {
         localStorage.setItem(STORAGE_KEYS.SAVED_PRESETS, JSON.stringify(data.savedPresets));
       }
     }
+    data.selectedTemplateIds = filteredTemplates;
     return data;
   },
 };

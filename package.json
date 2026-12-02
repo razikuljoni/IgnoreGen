@@ -1,7 +1,7 @@
 {
   "name": "ignoregen",
   "version": "1.2.0",
-  "description": "Fast, customizable, and AI-powered .gitignore generator supporting 120+ stacks, frameworks, operating systems, and IDEs.",
+  "description": "Fast, customizable, and AI-powered .gitignore generator supporting 65+ stacks, frameworks, operating systems, and IDEs.",
   "author": "MD Razikul Islam Joni <razikuljoni@gmail.com> (https://github.com/razikuljoni)",
   "license": "MIT",
   "homepage": "https://ignoregen.vercel.app",
@@ -42,7 +42,6 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^0.553.0",
-    "motion": "^12.23.24",
     "next": "^15.4.9",
     "postcss": "^8.5.6",
     "react": "^19.2.1",
@@ -57,7 +56,6 @@
     "@types/react-dom": "^19",
     "eslint": "9.39.1",
     "eslint-config-next": "16.0.8",
-    "firebase-tools": "^15.0.0",
     "tailwindcss": "4.1.11",
     "tw-animate-css": "^1.4.0",
     "typescript": "5.9.3"
